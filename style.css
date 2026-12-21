@@ -100,7 +100,59 @@ section h2 { font-size: clamp(30px, 5vw, 40px); }
 }
 .soon { color: var(--muted); font-style: italic; }
 
-/* 6. Footer */
+/* 6. Today page */
+.status { font-size: 13px; color: var(--muted); margin-top: 24px; }
+.muted { color: var(--muted); }
+
+/* "Who are you?" name buttons: big enough to tap with cold fingers */
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+button { font: inherit; cursor: pointer; }
+.person {
+  min-height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ice);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+}
+.person:hover { border-color: var(--navy); }
+.link { background: none; border: 0; padding: 0; color: var(--navy); text-decoration: underline; }
+
+/* Day chips: one per trip day, scroll sideways on a phone */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none; }
+.chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--snow);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--snow); }
+.day-title { font-size: 26px; margin-top: 16px; }
+
+/* The day's cards sit side by side when there's room */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.cards .card { margin: 0; }
+.card h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--red); }
+.card p { margin: 6px 0; }
+.card.accent { background: var(--navy); color: var(--snow); border-color: var(--navy); }
+.card.accent h4 { color: #ffb4a8; }
+dl { margin: 0; }
+dl div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
+dt { opacity: 0.8; }
+dd { margin: 0; font-weight: 600; text-align: right; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+/* 7. Footer */
 footer {
   background: var(--ink);
   color: #c9d4e3;
@@ -109,7 +161,7 @@ footer {
   font-size: 14px;
 }
 
-/* 7. Smaller screens: stack the header */
+/* 8. Smaller screens: stack the header */
 @media (max-width: 560px) {
   .hero-inner { flex-direction: column; text-align: center; }
   .hero img { width: 96px; height: 96px; }

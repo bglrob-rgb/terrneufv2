@@ -51,8 +51,10 @@
   <main>
     <section id="today">
       <h2>Your day</h2>
-      <p class="lead">Pick your name and this page shows where you need to be, what you're doing and who's cooking.</p>
-      <div class="card soon">Coming in step 4: the "Who are you?" picker, reading live from the sheet.</div>
+      <p class="lead">Where you need to be, what you're doing and who's cooking.</p>
+      <!-- app.js fills this box: first the name picker, then your day -->
+      <div id="today-content"></div>
+      <p id="data-status" class="status"></p>
     </section>
 
     <section id="plan">
@@ -101,6 +103,7 @@
   <footer>Terreneuf · Authentic Lodge Spa, La Clusaz</footer>
 
   <!-- JavaScript goes last, so the page is already built when it runs -->
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
