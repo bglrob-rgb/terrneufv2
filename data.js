@@ -11,7 +11,7 @@
 
 // The web app address you get when you deploy the Apps Script.
 // It's fine for this to be public: without the password it returns nothing.
-const API_URL = "PASTE-YOUR-WEB-APP-URL-HERE";
+const API_URL = "https://script.google.com/macros/s/AKfycbw6wcmbqSyAKasv0R5UeLUiGAeGL1fDI8bdnJD-XbyUuP52cLF0npeCkcpRZeidnmar/exec";
 
 const KEYS = { password: "terreneuf.password", data: "terreneuf.data" };
 
