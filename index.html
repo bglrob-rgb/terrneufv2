@@ -1,38 +1,106 @@
 <!DOCTYPE html>
-<!-- 1. This line tells the browser "this is a modern HTML page". -->
 <html lang="en">
-
-<!-- 2. The <head> is information ABOUT the page. Nothing in here shows on screen. -->
 <head>
   <meta charset="utf-8">
-  <!-- Makes the page fit a phone screen instead of showing a shrunk desktop page. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- The text on the browser tab, and the title when the link is shared in WhatsApp. -->
   <title>Terreneuf · La Clusaz 2026/27</title>
 
-  <!-- 3. CSS: the look of the page. Later this moves into its own file, style.css. -->
-  <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;              /* centres everything on the screen */
-      background: #1c3f73;              /* alpine navy, same as the WB tabs */
-      color: #ffffff;
-      font-family: Georgia, serif;
-      text-align: center;
-    }
-    h1 { font-size: 48px; margin: 0; }
-    p  { font-size: 18px; opacity: 0.85; }
-  </style>
-</head>
+  <!-- The small icon on the browser tab -->
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
 
-<!-- 4. The <body> is everything you see. -->
+  <!-- Fonts from Google: DM Serif Display for titles, Work Sans for text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Our own styles now live in their own file -->
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
+
+  <!-- HEADER: logo, name, dates -->
+  <header class="hero">
+    <div class="hero-inner">
+      <img src="logo.svg" alt="Terreneuf logo: two Newfoundland dogs facing each other">
+      <div>
+        <h1>Terreneuf</h1>
+        <p>La Clusaz · 28 December 2026 – 3 January 2027</p>
+      </div>
+    </div>
+    <!-- The white mountain ridge along the bottom of the header -->
+    <svg class="ridge" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 56 L0 40 L90 22 L160 34 L260 6 L340 30 L420 18 L520 38 L610 10 L700 32 L790 20 L880 36 L980 4 L1060 28 L1130 18 L1200 30 L1200 56 Z" fill="#ffffff"/>
+    </svg>
+  </header>
+
+  <!-- NAVIGATION: each link points at a section below by its id (#today, #plan...) -->
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#today">Today</a></li>
+      <li><a href="#plan">Day by day</a></li>
+      <li><a href="#travel">Travel</a></li>
+      <li><a href="#skiing">Skiing</a></li>
+      <li><a href="#food">Food</a></li>
+      <li><a href="#rooms">Rooms &amp; jobs</a></li>
+      <li><a href="#mountain">Piste map &amp; snow</a></li>
+      <li><a href="#chalet">Chalet</a></li>
+    </ul>
+  </nav>
+
+  <!-- SECTIONS: one per tab. app.js shows one at a time. -->
   <main>
-    <h1>Terreneuf</h1>
-    <p>La Clusaz · 28 December 2026 – 3 January 2027</p>
-    <p>Bientôt : the chalet guide is on its way.</p>
+    <section id="today">
+      <h2>Your day</h2>
+      <p class="lead">Pick your name and this page shows where you need to be, what you're doing and who's cooking.</p>
+      <div class="card soon">Coming in step 4: the "Who are you?" picker, reading live from the sheet.</div>
+    </section>
+
+    <section id="plan">
+      <h2>Day by day</h2>
+      <p class="lead">Arrivals, ski days, guide days, lunches and dinners, from Monday 28 December to Sunday 3 January.</p>
+      <div class="card soon">Coming in step 5.</div>
+    </section>
+
+    <section id="travel">
+      <h2>Travel</h2>
+      <p class="lead">Everyone's flights and taxi pickups, grouped by who's sharing.</p>
+      <div class="card soon">Coming in step 5.</div>
+    </section>
+
+    <section id="skiing">
+      <h2>Skiing</h2>
+      <p class="lead">Rental kit, delivery and collection, ski passes, and the days Fred is guiding.</p>
+      <div class="card soon">Coming in step 5.</div>
+    </section>
+
+    <section id="food">
+      <h2>Food</h2>
+      <p class="lead">What we're eating, where, and who's cooking. Plus the pastry ticker: croissant or pain au chocolat?</p>
+      <div class="card soon">Coming in steps 5 and 7.</div>
+    </section>
+
+    <section id="rooms">
+      <h2>Rooms &amp; jobs</h2>
+      <p class="lead">Who's sleeping where, and the chalet rota.</p>
+      <div class="card soon">Coming in step 5.</div>
+    </section>
+
+    <section id="mountain">
+      <h2>Piste map &amp; snow</h2>
+      <p class="lead">The five areas of La Clusaz, where to go on which kind of day, and conditions at different altitudes.</p>
+      <div class="card soon">Coming in step 6.</div>
+    </section>
+
+    <section id="chalet">
+      <h2>Chalet</h2>
+      <p class="lead">Drinks, firewood, games, getting home from the piste, and useful numbers.</p>
+      <div class="card soon">Coming in step 5.</div>
+    </section>
   </main>
+
+  <footer>Terreneuf · Authentic Lodge Spa, La Clusaz</footer>
+
+  <!-- JavaScript goes last, so the page is already built when it runs -->
+  <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,116 @@
+/* =========================================================
+   Terreneuf: the look of the site.
+   Change a colour here and it changes everywhere it's used.
+   ========================================================= */
+
+/* 1. Design tokens: our palette and fonts, as named variables */
+:root {
+  --navy: #1c3f73;      /* Alpine sky at dusk: the main colour */
+  --ink: #1c2b45;       /* dark text, same as the dogs */
+  --red: #d6402b;       /* ski-patrol red: the accent, used sparingly */
+  --snow: #ffffff;
+  --ice: #eef3f9;       /* pale blue-white for cards and bands */
+  --line: #d3deeb;      /* borders */
+  --muted: #5b6b82;     /* secondary text */
+
+  --title: "DM Serif Display", Georgia, serif;
+  --text: "Work Sans", system-ui, sans-serif;
+}
+
+/* 2. Basics */
+* { box-sizing: border-box; }
+html { scroll-padding-top: 64px; }
+body {
+  margin: 0;
+  background: var(--snow);
+  color: var(--ink);
+  font: 16px/1.55 var(--text);
+}
+h1, h2, h3 { font-family: var(--title); font-weight: 400; line-height: 1.1; margin: 0 0 0.4em; }
+a { color: var(--navy); }
+
+/* 3. Header: navy band with the logo and a mountain ridge at the bottom */
+.hero {
+  background: var(--navy);
+  color: var(--snow);
+  position: relative;
+  padding: 32px 20px 72px;
+}
+.hero-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.hero img { width: 120px; height: 120px; flex: none; }
+.hero h1 { font-size: clamp(40px, 8vw, 64px); margin: 0; }
+.hero p { margin: 4px 0 0; font-size: 18px; opacity: 0.9; }
+.ridge {
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  width: 100%; height: 56px;
+  display: block;
+}
+
+/* 4. Navigation: one row of tabs that sticks to the top and scrolls sideways on a phone */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--snow);
+  border-bottom: 1px solid var(--line);
+}
+nav ul {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0 12px;
+  max-width: 1000px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;           /* swipe sideways when the tabs don't fit */
+  scrollbar-width: none;
+}
+nav a {
+  display: block;
+  padding: 14px 12px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+}
+nav a:hover { color: var(--ink); }
+nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--red); }
+nav a:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+
+/* 5. Page sections: only the chosen one is shown (app.js decides which) */
+main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; }
+section[hidden] { display: none; }
+section h2 { font-size: clamp(30px, 5vw, 40px); }
+.lead { font-size: 18px; color: var(--muted); max-width: 60ch; }
+
+/* A reusable card, for anything boxed */
+.card {
+  background: var(--ice);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 16px 0;
+}
+.soon { color: var(--muted); font-style: italic; }
+
+/* 6. Footer */
+footer {
+  background: var(--ink);
+  color: #c9d4e3;
+  text-align: center;
+  padding: 24px 20px;
+  font-size: 14px;
+}
+
+/* 7. Smaller screens: stack the header */
+@media (max-width: 560px) {
+  .hero-inner { flex-direction: column; text-align: center; }
+  .hero img { width: 96px; height: 96px; }
+}
