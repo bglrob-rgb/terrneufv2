@@ -59,10 +59,35 @@ let day = null;                                 // the day being looked at, e.g.
 const todayBox = document.getElementById("today-content");
 const statusLine = document.getElementById("data-status");
 
+// ---------- The password screen ----------
+// Until the right password is entered, the page shows only the gate (see .locked in style.css).
+const gate = document.getElementById("gate");
+const gateMessage = document.getElementById("gate-message");
+
+function showGate(message) {
+  document.body.classList.add("locked");
+  gateMessage.textContent = message || "";
+  document.getElementById("password").focus();
+}
+
+gate.addEventListener("submit", event => {
+  event.preventDefault();                                   // stay on the page; we handle it here
+  const typed = document.getElementById("password").value.trim();
+  if (!typed) return;
+  store.set(KEYS.password, typed);
+  gateMessage.textContent = "Checking…";
+  start();
+});
+
 async function start() {
+  const password = store.get(KEYS.password);
+  if (!password) return showGate();
+
   todayBox.innerHTML = `<div class="card soon">Loading the plan from the sheet…</div>`;
   try {
-    const result = await loadAll();
+    const result = await loadAll(password);
+    document.body.classList.remove("locked");
+    document.getElementById("password").value = "";
     DATA = result.data;
     const time = new Date(result.savedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     statusLine.textContent = result.offline
@@ -74,7 +99,13 @@ async function start() {
     day = tripDays.includes(todayISO()) ? todayISO() : tripDays[0];
     if (!DATA.people.some(p => p.id === me)) me = null;   // forget a name that's no longer in the sheet
     renderToday();
+    renderPastryTotals();
   } catch (error) {
+    if (error.message === "WRONG_PASSWORD") {
+      store.remove(KEYS.password);
+      return showGate("That password didn't work. Try again.");
+    }
+    document.body.classList.remove("locked");
     todayBox.innerHTML = `<div class="card">Couldn't load the plan. Check your signal and refresh the page.</div>`;
     statusLine.textContent = "";
   }
@@ -107,6 +138,9 @@ function renderToday() {
   });
   todayBox.querySelectorAll(".chip").forEach(chip => {
     chip.addEventListener("click", () => { day = chip.dataset.day; renderToday(); });
+  });
+  todayBox.querySelectorAll(".pastry-choice").forEach(button => {
+    button.addEventListener("click", () => choosePastry(button.dataset.choice));
   });
 }
 
@@ -178,6 +212,7 @@ function dayCards(p, d, dayRow) {
   if (bakery && (Number(bakery.croissants_ordered) || Number(bakery.pain_au_chocolat_ordered))) {
     food.push(`<p><strong>Breakfast</strong> · ${esc(bakery.bread)}, ${esc(bakery.croissants_ordered)} croissants and ${esc(bakery.pain_au_chocolat_ordered)} pains au chocolat, delivered by ${esc(bakery.delivered_by)}.</p>`);
   }
+  if (bakery && atBreakfast(p, d)) cards.push(pastryCard(p, d));
   DATA.meals.filter(m => m.date === d).forEach(m => {
     if (m.meal === "dinner" && p.leave_date === d) return;             // you've gone by dinner time
     const showWhere = m.where && m.where !== "Chalet" && !m.what.includes(m.where);   // don't say the place twice
@@ -206,6 +241,82 @@ function dayCards(p, d, dayRow) {
   `));
 
   return cards.join("");
+}
+
+// ---------- The pastry ticker ----------
+const PASTRIES = { croissant: "Croissant", chocolat: "Pain au chocolat", none: "Nothing for me" };
+
+// You're at breakfast if you slept at the chalet the night before.
+function atBreakfast(p, d) { return p.arrive_date < d && d <= p.leave_date; }
+
+// The day before, as "YYYY-MM-DD"
+function dayBefore(d) {
+  const x = new Date(d + "T12:00:00");
+  x.setDate(x.getDate() - 1);
+  return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+}
+// Choices close at 18:00 French time the evening before (the Apps Script checks this too).
+function pastriesOpen(d) {
+  const nowInFrance = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Paris" }).replace(" ", "T");   // "2026-12-29T17:45:00"
+  return nowInFrance < dayBefore(d) + "T18:00";
+}
+function pastryTally(d) {
+  const picks = DATA.pastries.filter(x => x.date === d);
+  const count = c => picks.filter(x => x.choice === c).length;
+  const eaters = DATA.people.filter(p => atBreakfast(p, d));
+  const waiting = eaters.filter(p => !picks.some(x => x.person === p.id));
+  return { croissant: count("croissant"), chocolat: count("chocolat"), none: count("none"), waiting };
+}
+
+function pastryCard(p, d) {
+  const mine = (DATA.pastries.find(x => x.date === d && x.person === p.id) || {}).choice;
+  const t = pastryTally(d);
+  const totals = `<p class="muted">So far: ${t.croissant} croissant${t.croissant === 1 ? "" : "s"}, ${t.chocolat} pain${t.chocolat === 1 ? "" : "s"} au chocolat.</p>`;
+  if (!pastriesOpen(d)) {
+    return card("Breakfast pastry", `<p>${mine ? `You picked: <strong>${esc(PASTRIES[mine])}</strong>.` : "You didn't pick one."} Choices for this morning have closed.</p>${totals}`);
+  }
+  return card("Breakfast pastry", `
+    <p>What would you like? Pick by 18:00 on ${esc(niceDate(dayBefore(d)))}.</p>
+    <div class="pastry-buttons">
+      ${Object.keys(PASTRIES).map(c => `<button class="pastry-choice" data-choice="${c}" aria-pressed="${mine === c}">${PASTRIES[c]}</button>`).join("")}
+    </div>
+    <p class="pastry-status" id="pastry-status"></p>
+    ${totals}`);
+}
+
+async function choosePastry(choice) {
+  const status = document.getElementById("pastry-status");
+  status.textContent = "Saving…";
+  try {
+    DATA.pastries = await savePastry(store.get(KEYS.password), day, me, choice);
+    renderToday();
+    renderPastryTotals();
+    document.getElementById("pastry-status").textContent = "Saved. Merci !";
+  } catch (error) {
+    status.textContent = `Couldn't save: ${error.message}. Try again in a moment.`;
+  }
+}
+
+// On the Food tab: the totals for every morning, and who hasn't picked yet.
+function renderPastryTotals() {
+  const box = document.getElementById("pastry-totals");
+  if (!box) return;
+  const days = DATA.bakery.map(b => b.date).filter(d => DATA.people.some(p => atBreakfast(p, d)));
+  box.innerHTML = `
+    <table class="stack">
+      <thead><tr><th>Morning</th><th>Croissants</th><th>Pains au chocolat</th><th>Not picked yet</th></tr></thead>
+      <tbody>
+        ${days.map(d => {
+          const t = pastryTally(d);
+          return `<tr>
+            <td data-l="Morning">${esc(niceDate(d))}</td>
+            <td data-l="Croissants">${t.croissant}</td>
+            <td data-l="Pains au chocolat">${t.chocolat}</td>
+            <td data-l="Not picked yet">${t.waiting.length ? esc(t.waiting.map(p => p.name).join(", ")) : "Everyone's picked"}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>`;
 }
 
 // Little HTML builders

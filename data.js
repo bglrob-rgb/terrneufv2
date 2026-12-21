@@ -1,92 +1,55 @@
 // =========================================================
-// Terreneuf: getting the data out of the Google Sheet.
+// Terreneuf: talking to the Google Sheet.
 //
-// Each WB tab is "published to the web" as a CSV file: plain
-// text, one line per row, commas between the cells. We fetch
-// those files, turn them into lists of objects, and keep a copy
-// on the phone in case the chalet wifi drops.
+// The sheet isn't public any more. A small Google Apps Script
+// (see apps-script/Code.gs) sits in front of it and only answers
+// if you send the group password. It can:
+//   - "load":   send back every WB tab
+//   - "pastry": save a croissant / pain au chocolat choice
+// A copy of the data is kept on the phone for when there's no signal.
 // =========================================================
 
-const SHEET = {
-  // The published sheet's ID: the "2PACX-..." part of the Publish to web link.
-  pubId: "2PACX-1vS_ul5TBny0qVwNw3-Ug1L1R5punx0Md7SXbeNxZLplZCFj5X3mrPyKXpGn67wOHNv68tU0bslw0QyT",
+// The web app address you get when you deploy the Apps Script.
+// It's fine for this to be public: without the password it returns nothing.
+const API_URL = "PASTE-YOUR-WEB-APP-URL-HERE";
 
-  // Each tab's gid (its number in the sheet). The names on the left are what the code uses.
-  tabs: {
-    people: 9001,
-    kit: 9002,
-    days: 9003,
-    meals: 9004,
-    bakery: 9005,
-    pastries: 9006,
-    rota: 9007,
-    rooms: 9008,
-    faq: 9009,
-    contacts: 9010,
-  },
-};
+const KEYS = { password: "terreneuf.password", data: "terreneuf.data" };
 
-function csvUrl(gid) {
-  return `https://docs.google.com/spreadsheets/d/e/${SHEET.pubId}/pub?gid=${gid}&single=true&output=csv`;
+function saved(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function save(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* ignore */ } }
+function forget(key) { try { localStorage.removeItem(key); } catch (e) { /* ignore */ } }
+
+// Send one request to the Apps Script.
+// No "Content-Type" header on purpose: that keeps it a "simple" request,
+// which Google's servers accept from any website.
+async function callSheet(body) {
+  const response = await fetch(API_URL, { method: "POST", body: JSON.stringify(body) });
+  if (!response.ok) throw new Error("The sheet answered " + response.status);
+  return response.json();
 }
 
-// Turn CSV text into rows of cells.
-// It goes character by character because a cell can contain a comma
-// if it's wrapped in quotes, e.g.  10:40, after Tim lands  arrives as  "10:40, after Tim lands"
-function parseCSV(text) {
-  const rows = [];
-  let row = [];
-  let cell = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inQuotes) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }   // "" inside quotes means one "
-      else if (c === '"') inQuotes = false;                           // closing quote
-      else cell += c;
-    } else if (c === '"') inQuotes = true;                            // opening quote
-    else if (c === ",") { row.push(cell); cell = ""; }               // end of a cell
-    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }  // end of a row
-    else if (c !== "\r") cell += c;
-  }
-  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
-  return rows;
-}
-
-// Use the header row as names: ["id","name"] + ["ben","Ben"]  →  { id: "ben", name: "Ben" }
-// Empty rows are skipped.
-function toObjects(rows) {
-  const [header, ...body] = rows;
-  return body
-    .filter(cells => cells.some(c => c.trim() !== ""))
-    .map(cells => Object.fromEntries(header.map((key, i) => [key.trim(), (cells[i] || "").trim()])));
-}
-
-async function loadTab(gid) {
-  const response = await fetch(csvUrl(gid), { cache: "no-store" });
-  if (!response.ok) throw new Error(`Tab ${gid} answered ${response.status}`);
-  return toObjects(parseCSV(await response.text()));
-}
-
-// Load every tab at the same time.
-// - If one tab fails (say it isn't published), it comes back empty and the rest still works.
-// - If they ALL fail (no signal), fall back to the last copy saved on this phone.
-async function loadAll() {
+// Load everything. Returns { data, savedAt, offline }.
+// Throws "WRONG_PASSWORD" if the password is wrong.
+async function loadAll(password) {
   try {
-    const names = Object.keys(SHEET.tabs);
-    const results = await Promise.allSettled(names.map(name => loadTab(SHEET.tabs[name])));
-    if (results.every(r => r.status === "rejected")) throw results[0].reason;
-    results.forEach((r, i) => { if (r.status === "rejected") console.warn(`Tab "${names[i]}" didn't load:`, r.reason); });
-    const data = Object.fromEntries(names.map((name, i) => [name, results[i].status === "fulfilled" ? results[i].value : []]));
-    const saved = { data, savedAt: new Date().toISOString() };
-    try { localStorage.setItem("terreneuf.data", JSON.stringify(saved)); } catch (e) { /* storage full or blocked: fine */ }
-    return { ...saved, offline: false };
+    const result = await callSheet({ action: "load", password });
+    if (!result.ok) throw new Error(result.error === "Wrong password" ? "WRONG_PASSWORD" : result.error);
+    const copy = { data: result.data, savedAt: new Date().toISOString() };
+    save(KEYS.data, JSON.stringify(copy));
+    return { ...copy, offline: false };
   } catch (error) {
+    if (error.message === "WRONG_PASSWORD") throw error;
     console.warn("Couldn't reach the sheet:", error);
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem("terreneuf.data")); } catch (e) { /* nothing saved */ }
-    if (saved) return { ...saved, offline: true };
+    let copy = null;
+    try { copy = JSON.parse(saved(KEYS.data)); } catch (e) { /* nothing saved */ }
+    if (copy) return { ...copy, offline: true };
     throw error;
   }
+}
+
+// Save a pastry choice. Returns the updated list of everyone's choices.
+async function savePastry(password, date, person, choice) {
+  const result = await callSheet({ action: "pastry", password, date, person, choice });
+  if (!result.ok) throw new Error(result.error);
+  return result.pastries;
 }

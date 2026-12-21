@@ -33,6 +33,18 @@
     </svg>
   </header>
 
+  <!-- PASSWORD GATE: shown instead of the site until the group password is entered (see app.js) -->
+  <form id="gate" class="gate" autocomplete="on">
+    <h2>Bienvenue</h2>
+    <p>Enter the group password from the WhatsApp chat.</p>
+    <label for="password">Password</label>
+    <div class="gate-row">
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Enter</button>
+    </div>
+    <p id="gate-message" class="gate-message" role="status"></p>
+  </form>
+
   <!-- NAVIGATION: each link points at a section below by its id (#today, #plan...) -->
   <nav aria-label="Sections">
     <ul>
@@ -78,7 +90,12 @@
     <section id="food">
       <h2>Food</h2>
       <p class="lead">What we're eating, where, and who's cooking. Plus the pastry ticker: croissant or pain au chocolat?</p>
-      <div class="card soon">Coming in steps 5 and 7.</div>
+
+      <h3>Pastry ticker</h3>
+      <p class="muted">Everyone picks on their Today page by 18:00 the evening before. These are the totals to send to Melanie.</p>
+      <div id="pastry-totals" class="scroll"></div>
+
+      <div class="card soon">Meal plan coming in step 5.</div>
     </section>
 
     <section id="rooms">

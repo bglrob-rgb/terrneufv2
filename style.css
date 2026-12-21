@@ -185,7 +185,51 @@ section h3 { font-size: 24px; margin-top: 32px; }
   .map-wrap { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 8. Footer */
+/* 8. Password gate and pastry ticker */
+.gate { display: none; max-width: 420px; margin: 40px auto 80px; padding: 0 20px; }
+body.locked .gate { display: block; }
+body.locked nav, body.locked main { display: none; }     /* hide the site until unlocked */
+.gate h2 { font-size: 36px; }
+.gate label { display: block; font-weight: 600; margin: 16px 0 6px; }
+.gate-row { display: flex; gap: 8px; }
+.gate input {
+  flex: 1;
+  min-height: 48px;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;                                         /* 16px stops iPhones zooming in */
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.gate input:focus-visible { outline: 2px solid var(--navy); outline-offset: 1px; }
+.gate button, .pastry-choice {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--navy);
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--snow);
+  font-weight: 600;
+}
+.gate-message { color: var(--red); min-height: 1.5em; }
+
+.pastry-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.pastry-choice { background: var(--snow); color: var(--ink); border-color: var(--line); font-weight: 500; }
+.pastry-choice[aria-pressed="true"] { background: var(--navy); color: var(--snow); border-color: var(--navy); }
+.pastry-status { font-size: 14px; color: var(--navy); min-height: 1.2em; margin: 0; }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; }
+@media (max-width: 600px) {
+  .stack thead { display: none; }
+  .stack tr { display: grid; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .stack td { border: 0; padding: 3px 0 3px 9em; position: relative; }
+  .stack td::before { content: attr(data-l); position: absolute; left: 0; width: 8.5em; color: var(--muted); font-size: 13px; }
+}
+
+/* 9. Footer */
 footer {
   background: var(--ink);
   color: #c9d4e3;
@@ -194,7 +238,7 @@ footer {
   font-size: 14px;
 }
 
-/* 9. Smaller screens: stack the header */
+/* 10. Smaller screens: stack the header */
 @media (max-width: 560px) {
   .hero-inner { flex-direction: column; text-align: center; }
   .hero img { width: 96px; height: 96px; }
