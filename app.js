@@ -100,6 +100,7 @@ async function start() {
     if (!DATA.people.some(p => p.id === me)) me = null;   // forget a name that's no longer in the sheet
     renderToday();
     renderPastryTotals();
+    renderPages();                       // the whole-group pages, in pages.js
   } catch (error) {
     if (error.message === "WRONG_PASSWORD") {
       store.remove(KEYS.password);

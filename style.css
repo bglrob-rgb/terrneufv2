@@ -229,7 +229,27 @@ th { font-size: 13px; color: var(--muted); font-weight: 600; }
   .stack td::before { content: attr(data-l); position: absolute; left: 0; width: 8.5em; color: var(--muted); font-size: 13px; }
 }
 
-/* 9. Footer */
+/* 9. Group pages */
+.plan { display: grid; gap: 14px; }
+.plan .card { margin: 0; }
+.plan-day h4 { font: 400 24px var(--title); color: var(--ink); margin-bottom: 8px; }
+.facts div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.facts div:last-child { border-bottom: 0; }
+.facts dt { color: var(--muted); opacity: 1; }
+.facts dd { font-weight: 400; text-align: left; }
+ul.plain { list-style: none; padding: 0; margin: 6px 0 0; }
+ul.plain li { padding: 4px 0; }
+tr.new-day td { border-top: 2px solid var(--line); }
+.tally { display: flex; flex-wrap: wrap; gap: 8px; }
+.tally span { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.faq { border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin: 8px 0; background: var(--snow); }
+.faq summary { cursor: pointer; padding: 14px 0; font-weight: 600; min-height: 44px; }
+.faq p { margin: 0 0 14px; }
+@media (max-width: 600px) {
+  .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* 10. Footer */
 footer {
   background: var(--ink);
   color: #c9d4e3;
@@ -238,7 +258,7 @@ footer {
   font-size: 14px;
 }
 
-/* 10. Smaller screens: stack the header */
+/* 11. Smaller screens: stack the header */
 @media (max-width: 560px) {
   .hero-inner { flex-direction: column; text-align: center; }
   .hero img { width: 96px; height: 96px; }
