@@ -90,7 +90,30 @@
     <section id="mountain">
       <h2>Piste map &amp; snow</h2>
       <p class="lead">The five areas of La Clusaz, where to go on which kind of day, and conditions at different altitudes.</p>
-      <div class="card soon">Coming in step 6.</div>
+
+      <!-- mountain.js fills these -->
+      <div id="pick" class="card pick"></div>
+
+      <h3>The five areas</h3>
+      <p class="muted">Tap an area for tips.</p>
+      <div class="map-wrap">
+        <div id="piste-map"></div>
+        <div id="area-tip" class="card"></div>
+      </div>
+
+      <h3>Conditions now</h3>
+      <div id="weather"><div class="card soon">Loading the forecast…</div></div>
+      <p class="status">Forecast from Open-Meteo, updated hourly. Snow figures are model estimates, not measured depths.</p>
+
+      <h3>Check before you go</h3>
+      <ul class="links">
+        <li><a href="https://meteofrance.com/meteo-montagne/alpes-du-nord/risques-avalanche">Avalanche risk bulletin (Météo-France, Alpes du Nord: pick Aravis)</a></li>
+        <li><a href="https://meteofrance.com/meteo-montagne/aravis">Mountain forecast for the Aravis (Météo-France)</a></li>
+        <li><a href="https://www.bergfex.com/laclusaz/">La Clusaz on Bergfex: snow report, webcams, lifts open</a></li>
+        <li><a href="https://www.snow-forecast.com/resorts/La-Clusaz/6day/mid">Snow-Forecast: 6-day outlook by altitude</a></li>
+        <li><a href="https://www.laclusaz.com/en/ski/trail-map/">Official La Clusaz trail map</a></li>
+      </ul>
+      <p class="muted">The avalanche bulletin covers off-piste only, on a scale of 1 (low) to 5 (very high). Never go off-piste without Fred or another guide.</p>
     </section>
 
     <section id="chalet">
@@ -105,5 +128,6 @@
   <!-- JavaScript goes last, so the page is already built when it runs -->
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="mountain.js"></script>
 </body>
 </html>

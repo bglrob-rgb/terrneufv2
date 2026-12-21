@@ -152,7 +152,40 @@ dt { opacity: 0.8; }
 dd { margin: 0; font-weight: 600; text-align: right; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
-/* 7. Footer */
+/* 7. Piste map & snow */
+section h3 { font-size: 24px; margin-top: 32px; }
+.pick { background: var(--navy); color: var(--snow); border-color: var(--navy); font-size: 18px; }
+.pick h4 { color: #ffb4a8; }
+.pick .muted { color: #c9d4e3; font-size: 14px; }
+
+.map-wrap { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.map { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid var(--line); }
+/* paint-order + white stroke draws a white outline behind the letters, so labels read on top of mountains */
+.map-name, .map-best { paint-order: stroke; stroke: #eef3f9; stroke-width: 5px; stroke-linejoin: round; }
+.map-name { font: 600 16px var(--text); fill: var(--ink); }
+.map-best { font: 13px var(--text); fill: var(--muted); }
+.area-label { cursor: pointer; }
+.map-note { font: 12px var(--text); fill: var(--muted); }
+.area { cursor: pointer; outline: none; }
+.area path:first-child { transition: fill 0.15s; }
+.area:hover path:first-child, .area:focus-visible path:first-child { fill: #2d5a9c; }
+.area.on path:first-child { fill: var(--red); }
+#area-tip { margin: 0; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.level { margin: 0; }
+.temp { font: 40px/1 var(--title); margin: 4px 0 8px; }
+.days { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.day { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.snow { color: var(--navy); font-weight: 600; }
+.links { padding-left: 20px; }
+.links li { margin: 8px 0; }
+
+@media (max-width: 700px) {
+  .map-wrap { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 8. Footer */
 footer {
   background: var(--ink);
   color: #c9d4e3;
@@ -161,7 +194,7 @@ footer {
   font-size: 14px;
 }
 
-/* 8. Smaller screens: stack the header */
+/* 9. Smaller screens: stack the header */
 @media (max-width: 560px) {
   .hero-inner { flex-direction: column; text-align: center; }
   .hero img { width: 96px; height: 96px; }
