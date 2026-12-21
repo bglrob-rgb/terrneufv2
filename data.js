@@ -53,3 +53,14 @@ async function savePastry(password, date, person, choice) {
   if (!result.ok) throw new Error(result.error);
   return result.pastries;
 }
+
+// Change some cells in one row, e.g.
+//   saveEdit(pw, "livvy", "people", { id: "livvy" }, { dietary: "Vegetarian" })
+// The Apps Script decides what's allowed (see EDITABLE in Code.gs) and logs the change.
+// Returns the fresh data for the whole site, and refreshes the copy on the phone.
+async function saveEdit(password, by, tab, match, changes) {
+  const result = await callSheet({ action: "edit", password, by, tab, match, changes });
+  if (!result.ok) throw new Error(result.error);
+  save(KEYS.data, JSON.stringify({ data: result.data, savedAt: new Date().toISOString() }));
+  return result.data;
+}

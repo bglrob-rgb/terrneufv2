@@ -122,6 +122,7 @@ function renderToday() {
     <div class="hello">
       <p>Bonjour <strong>${esc(person.name)}</strong> · <button class="link" id="change-me">Not you?</button></p>
     </div>
+    ${detailsForm(person)}
     <div class="chips" role="tablist" aria-label="Choose a day">
       ${DATA.days.map(d => `
         <button class="chip" data-day="${esc(d.date)}" aria-pressed="${d.date === day}">
@@ -143,6 +144,113 @@ function renderToday() {
   todayBox.querySelectorAll(".pastry-choice").forEach(button => {
     button.addEventListener("click", () => choosePastry(button.dataset.choice));
   });
+
+  // Update my details
+  const details = document.getElementById("my-details");
+  details.addEventListener("toggle", () => { detailsOpen = details.open; });
+  document.getElementById("details-form").addEventListener("submit", saveDetails);
+
+  // Jobs: mark done, or hand to someone else
+  todayBox.querySelectorAll(".job-done").forEach(button => {
+    button.addEventListener("click", () => {
+      const r = DATA.rota[button.dataset.i];
+      applyEdit("rota", { date: r.date, job: r.job, person: r.person }, { done: r.done === "yes" ? "no" : "yes" }, "jobs-status");
+    });
+  });
+  todayBox.querySelectorAll(".job-hand").forEach(select => {
+    select.addEventListener("change", () => {
+      const r = DATA.rota[select.dataset.i];
+      const to = DATA.people.find(x => x.id === select.value);
+      if (!to) return;
+      if (!confirm(`Hand "${r.job}" to ${to.name}? It'll show on their page instead.`)) { select.value = ""; return; }
+      applyEdit("rota", { date: r.date, job: r.job, person: r.person }, { person: to.id }, "jobs-status");
+    });
+  });
+}
+
+// ---------- Editing from the website ----------
+// Every change goes through the Apps Script, which checks it and logs it in WB Changes.
+let detailsOpen = false;                        // keep "Update my details" open after saving
+
+async function applyEdit(tab, match, changes, statusId) {
+  const say = text => { const el = document.getElementById(statusId); if (el) el.textContent = text; };
+  if (!me) { say("Tap your name on the Today page first."); return false; }
+  say("Saving…");
+  try {
+    DATA = await saveEdit(store.get(KEYS.password), me, tab, match, changes);
+    renderToday();
+    renderPastryTotals();
+    renderPages();
+    say("Saved. Merci !");
+    return true;
+  } catch (error) {
+    say(`Couldn't save: ${error.message}.`);
+    return false;
+  }
+}
+
+function detailsForm(p) {
+  const kit = DATA.kit.find(k => k.id === p.id);
+  const renting = kit && kit.renting === "yes";
+  const input = (name, label, value, extra) =>
+    `<label>${esc(label)}<input name="${name}" value="${esc(value)}" ${extra || ""}></label>`;
+  const time = (name, label, value) => input(name, label, value, `type="time"`);
+  return `
+    <details class="faq edit-details" id="my-details" ${detailsOpen ? "open" : ""}>
+      <summary>Update my details</summary>
+      <form id="details-form" class="edit-form">
+        <fieldset>
+          <legend>Getting there · ${esc(niceDate(p.arrive_date))}</legend>
+          ${input("flight_in", "Flight", p.flight_in, `placeholder="e.g. EZY2883" autocapitalize="characters"`)}
+          ${time("arrive_depart_time", "Takes off", p.arrive_depart_time)}
+          ${time("arrive_land_time", "Lands", p.arrive_land_time)}
+        </fieldset>
+        <fieldset>
+          <legend>Going home · ${esc(niceDate(p.leave_date))}</legend>
+          ${input("flight_out", "Flight", p.flight_out, `autocapitalize="characters"`)}
+          ${time("leave_flight_time", "Takes off", p.leave_flight_time)}
+        </fieldset>
+        <fieldset>
+          <legend>Food and skiing</legend>
+          ${input("dietary", "Dietary needs", p.dietary, `placeholder="e.g. vegetarian, no nuts"`)}
+          <label>Ski pass sorted?
+            <select name="ski_pass_sorted">
+              ${["no", "yes"].map(v => `<option value="${v}" ${p.ski_pass_sorted === v ? "selected" : ""}>${v === "yes" ? "Yes" : "Not yet"}</option>`).join("")}
+            </select>
+          </label>
+        </fieldset>
+        ${renting ? `
+        <fieldset>
+          <legend>Rental sizes</legend>
+          <p class="muted">The order with ${esc(kit.shop)} is ${esc((kit.order_status || "").toLowerCase() || "in")}. If you change a size, tell Ben too so the shop knows.</p>
+          ${input("height_cm", "Height (cm)", kit.height_cm, `inputmode="numeric" data-tab="kit"`)}
+          ${input("shoe_eu", "Shoe size (EU)", kit.shoe_eu, `data-tab="kit"`)}
+          ${input("mondopoint", "Mondopoint (if you know it)", kit.mondopoint, `data-tab="kit"`)}
+          ${kit.helmet === "yes" ? input("helmet_size", "Helmet size", kit.helmet_size, `data-tab="kit"`) : ""}
+        </fieldset>` : ""}
+        <button type="submit">Save changes</button>
+        <p class="edit-status" id="details-status" role="status"></p>
+      </form>
+    </details>`;
+}
+
+// Send only the fields that changed: people fields and kit fields go to their own tabs.
+async function saveDetails(event) {
+  event.preventDefault();
+  const p = DATA.people.find(x => x.id === me);
+  const kit = DATA.kit.find(k => k.id === me) || {};
+  const changes = { people: {}, kit: {} };
+  event.target.querySelectorAll("input, select").forEach(field => {
+    const tab = field.dataset.tab || "people";
+    const before = (tab === "kit" ? kit : p)[field.name] || "";
+    if (field.value.trim() !== before) changes[tab][field.name] = field.value.trim();
+  });
+  const todo = ["people", "kit"].filter(tab => Object.keys(changes[tab]).length);
+  if (!todo.length) { document.getElementById("details-status").textContent = "Nothing has changed."; return; }
+  detailsOpen = true;
+  for (const tab of todo) {
+    if (!(await applyEdit(tab, { id: me }, changes[tab], "details-status"))) return;   // stop at the first problem
+  }
 }
 
 function renderPicker() {
@@ -228,8 +336,24 @@ function dayCards(p, d, dayRow) {
     jobs = "<p>No jobs for you this week. Put your feet up.</p>";
   } else {
     const mine = DATA.rota.filter(r => r.date === d && (r.person === p.id || r.person === "everyone"));
+    // People who could take a job off you: on the rota and at the chalet that day.
+    const others = DATA.people.filter(x => x.id !== p.id && x.on_rota === "yes" && x.arrive_date <= d && d <= x.leave_date);
     jobs = mine.length
-      ? mine.map(r => `<p><strong>${esc(r.job)}</strong>${r.notes ? ` <span class="muted">(${esc(r.notes)})</span>` : ""}</p>`).join("")
+      ? mine.map(r => {
+          const text = `<p><strong>${esc(r.job)}</strong>${r.notes ? ` <span class="muted">(${esc(r.notes)})</span>` : ""}</p>`;
+          if (r.person === "everyone") return text;
+          const i = DATA.rota.indexOf(r);
+          const done = r.done === "yes";
+          return `<div class="job ${done ? "done" : ""}">${text}
+            <div class="job-actions">
+              <button class="job-done" data-i="${i}" aria-pressed="${done}">${done ? "Done ✓" : "Mark done"}</button>
+              ${others.length ? `<select class="job-hand" data-i="${i}" aria-label="Hand ${esc(r.job)} to someone else">
+                <option value="">Hand to…</option>
+                ${others.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}
+              </select>` : ""}
+            </div>
+          </div>`;
+        }).join("") + `<p class="edit-status" id="jobs-status" role="status"></p>`
       : "<p>No jobs today. Enjoy it.</p>";
   }
   cards.push(card("Your jobs", jobs));

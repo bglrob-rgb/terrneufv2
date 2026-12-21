@@ -187,11 +187,13 @@ function renderFood() {
               <td data-l="What"><strong>${esc(m.what)}</strong>${m.notes ? `<br><span class="muted">${esc(m.notes)}</span>` : ""}</td>
               <td data-l="Where and when">${esc([m.what.includes(m.where) ? "" : m.where, m.time].filter(Boolean).join(", "))}${m.booked_for ? ` <span class="muted">(${esc(m.booked_for)} people)</span>` : ""}</td>
               <td data-l="Who">${esc(m.cook_or_booked_by)}</td>
-              <td data-l="Status">${esc(m.status)}</td>
+              <td data-l="Status">${statusPicker(m)}</td>
             </tr>`).join("")).join("")}
         </tbody>
       </table>
     </div>
+
+    <p class="edit-status" id="meals-status" role="status"></p>
 
     <h3>Bakery order with Melanie</h3>
     <div class="scroll">
@@ -207,6 +209,21 @@ function renderFood() {
         </tbody>
       </table>
     </div>`;
+
+  // Changing a status saves it straight away.
+  box.querySelectorAll(".meal-status").forEach(select => {
+    select.addEventListener("change", () =>
+      applyEdit("meals", { date: select.dataset.date, meal: select.dataset.meal }, { status: select.value }, "meals-status"));
+  });
+}
+
+// A dropdown for a meal's booking status (the Apps Script only accepts these words).
+const MEAL_STATUSES = ["", "Not booked yet", "Booked", "Confirmed", "Shopping ordered", "Cancelled"];
+function statusPicker(m) {
+  const options = MEAL_STATUSES.includes(m.status) ? MEAL_STATUSES : [...MEAL_STATUSES, m.status];
+  return `<select class="meal-status" data-date="${esc(m.date)}" data-meal="${esc(m.meal)}" aria-label="Status of ${esc(m.what)}">
+    ${options.map(s => `<option value="${esc(s)}" ${s === m.status ? "selected" : ""}>${s ? esc(s) : "–"}</option>`).join("")}
+  </select>`;
 }
 
 
@@ -237,7 +254,7 @@ function renderRooms() {
           ${DATA.rota.map((r, i) => `<tr class="${i > 0 && DATA.rota[i - 1].date !== r.date ? "new-day" : ""}">
             <td data-l="Day">${i === 0 || DATA.rota[i - 1].date !== r.date ? esc(niceDate(r.date)) : ""}</td>
             <td data-l="Job">${esc(r.job)}${r.notes ? ` <span class="muted">(${esc(r.notes)})</span>` : ""}</td>
-            <td data-l="Who"><strong>${r.person === "everyone" ? "Everyone" : esc(nameOf(r.person))}</strong></td>
+            <td data-l="Who"><strong>${r.person === "everyone" ? "Everyone" : esc(nameOf(r.person))}</strong>${yes(r.done) ? ` <span class="done-tick">✓ done</span>` : ""}</td>
           </tr>`).join("")}
         </tbody>
       </table>

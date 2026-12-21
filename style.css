@@ -249,6 +249,31 @@ tr.new-day td { border-top: 2px solid var(--line); }
   .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 
+/* Editing: "Update my details", job buttons, meal status */
+.edit-details { margin: 0 0 16px; }
+.edit-form { display: grid; gap: 14px; padding-bottom: 16px; }
+.edit-form fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 14px; }
+.edit-form legend { font-weight: 600; color: var(--navy); margin-bottom: 6px; }
+.edit-form fieldset .muted { grid-column: 1 / -1; margin: 0; font-size: 14px; }
+.edit-form label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.edit-form input, .edit-form select, .job-hand, .meal-status {
+  min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px;
+  font: 16px var(--text); color: var(--ink); background: var(--snow); min-width: 0;
+}
+.meal-status { min-height: 38px; font-size: 14px; }
+.edit-form button[type="submit"], .job-done {
+  min-height: 44px; padding: 0 18px; border: 1px solid var(--navy); border-radius: 999px;
+  background: var(--navy); color: var(--snow); font: 600 15px var(--text); cursor: pointer; justify-self: start;
+}
+.job-done { background: var(--snow); color: var(--navy); }
+.job-done[aria-pressed="true"] { background: var(--navy); color: var(--snow); }
+.job { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.job p { margin: 0 0 8px; }
+.job.done strong { text-decoration: line-through; color: var(--muted); }
+.job-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.edit-status { font-size: 14px; color: var(--navy); min-height: 1.2em; margin: 6px 0 0; }
+.done-tick { color: var(--muted); font-size: 13px; font-weight: 400; }
+
 /* 10. Footer */
 footer {
   background: var(--ink);
